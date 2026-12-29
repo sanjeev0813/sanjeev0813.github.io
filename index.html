@@ -67,6 +67,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 10
   ul { font-size: 1.06em; }
   .tag { font-size: 13px; }
 }
+@media (max-width: 700px) and (max-height: 640px) { .long .say { font-size: 15px; } .long h2 { font-size: 36px; } } /* the longest text, on the shortest phones */
 
 /* No JavaScript or no WebGL: a plain page that still says everything. */
 .flat #world, .flat .tag, .flat .shocks, .flat .hint { display: none; }
@@ -181,7 +182,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 10
 
   <section id="fun" class="long"><div class="say">
     <h2>not<br>work</h2>
-    <p>i like reviewing movies on <a href="https://letterboxd.com/sansubra13/">letterboxd</a>, lifting, poker, and tennis. i also build lego. my biggest set so far is rivendell. i've also built the guardian dragon and the jesko absolut.</p>
+    <p>i like reviewing movies on <a href="https://letterboxd.com/sansubra13/">letterboxd</a>, lifting, poker, reading, and tennis. currently reading the agi chronicles. i also build lego. my biggest set so far is rivendell. i've also built the guardian dragon and the jesko absolut.</p>
   </div></section>
 </div>
 
@@ -1119,7 +1120,7 @@ function askPrice(b, T) {
 function tilt(h, l) { const a = (l - Math.PI / 2) / 2, s = Math.sin(h / 2), c = Math.cos(h / 2); return [c * Math.sin(a), s * Math.cos(a), -s * Math.sin(a), c * Math.cos(a)]; }
 
 // ---------------------------------------------------------------- earlier research
-const GLYPHS = { a: '01110100011000111111100011000110001', b: '11110100011000111110100011000111110', d: '11110100011000110001100011000111110', h: '10000100001111110001100011000110001', i: '010000110010010010111', e: '11111100001000011110100001000011111', t: '11111001000010000100001000010000100', x: '10001100010101000100010101000110001', n: '10001110011010110011100011000110001', o: '01110100011000110001100011000101110', r: '11110100011000111110101001001010001', s: '01111100001000001110000010000111110', w: '10001100011000110101101011101110001', '?': '01110100010000100110001000000000100', $: '00100011111010001110001011111000100' };
+const GLYPHS = { a: '01110100011000111111100011000110001', b: '11110100011000111110100011000111110', c: '01110100011000010000100001000101110', d: '11110100011000110001100011000111110', h: '10000100001111110001100011000110001', i: '010000110010010010111', e: '11111100001000011110100001000011111', g: '01110100011000010111100011000101110', l: '10000100001000010000100001000011111', t: '11111001000010000100001000010000100', x: '10001100010101000100010101000110001', n: '10001110011010110011100011000110001', o: '01110100011000110001100011000101110', r: '11110100011000111110101001001010001', s: '01111100001000001110000010000111110', H: '10001100011000111111100011000110001', I: '111010010010010010111', w: '10001100011000110101101011101110001', '?': '01110100010000100110001000000000100', $: '00100011111010001110001011111000100' };
 function newspaper() {
   const b = layout(), ink = linear(0x2b2a31), paper = linear(0xf3eef6), grey = linear(0x9a93a3), on = new Uint8Array(SIDE * SIDE);
   const word = (text, x, y, k) => { for (const ch of text) { if (ch !== ' ') for (let i = 0; i < 35; i++) if (GLYPHS[ch][i] === '1') for (let v = 0; v < k; v++) for (let u = 0; u < k; u++) on[(y + (i / 5 | 0) * k + v) * SIDE + x + i % 5 * k + u] = 1; x += ch === ' ' ? k * 3 : k * 6; } };
@@ -1201,6 +1202,29 @@ function ribbon(b, x, wide, long, path, colour) {
     for (let i = 0; i < across; i++) put(b, x + (i - 2) * wide / across, y, z, wide / across, long / steps * 1.12, 0.07, [Math.sin(lean), 0, 0, Math.cos(lean)], colour(i, k));
   }
 }
+// What I'm reading: a hardback with a bookmark in it, black with rainbow type like the real one.
+const READING = ['the agi', 'chronicles'], TYPE = 0.055, SHEEN = [0xffe04a, 0xf5a3e6, 0x86c5ff].map(linear);
+const sheen = k => { const t = ease(k % 1); return SHEEN[(k | 0) % 3].map((v, c) => mix(v, SHEEN[((k | 0) + 1) % 3][c], t)); };
+function book(b) {
+  const paper = linear(0xf7f1fb), edge = linear(0xa7a3b3), black = linear(0x26262e), ribbon = linear(0xd93a35);
+  fill(b, 0.2, [1.8, 5.2, 0.5], (x, y, z) => Math.abs(x) < 1.8 && y < 5.2 && Math.abs(z) < 0.5 && (Math.abs(z) > 0.3 || x < -1.6 ? black : Math.abs(z) > 0.1 ? paper : edge), false, false);
+  put(b, 1, 5.3, 0, 0.36, 0.07, 0.8, UP, ribbon);
+  b.title = []; // each brick with its column, its row, and when it smears
+  READING.forEach((line, k) => { let u = 0; for (const ch of line) {
+    const form = ch === ' ' ? '' : GLYPHS[ch.toUpperCase()] ?? GLYPHS[ch], w = form.length / 7 || 2, smears = 'eo'.includes(ch) && u;
+    [...form].forEach((dot, i) => dot === '1' && b.title.push([put(b, (u + i % w) * TYPE - 1.55, 4.72 - k * 0.6 - (i / w | 0) * TYPE, 0.54, TYPE, TYPE, 0.09, FRONT, paper), u + i % w, i / w | 0, smears]));
+    u += w + 1;
+  } });
+  ['the inside story', 'of the race to', 'create an artificial', 'superintelligence'].forEach((line, k) => [...line].forEach((ch, u) => { // a brick per letter
+    const tall = 'bdfhklt'.includes(ch) ? 0.18 : 0.12; if (ch !== ' ') b.title.push([put(b, u * 0.155 - 1.51, 3.16 - k * 0.33 + tall / 2, 0.53, 0.125, tall, 0.07, FRONT, paper), u * 2.6, k * 3]); }));
+}
+// The type changes colour slowly, and now and then an e or an o smears, like on the cover.
+function shimmer(b, T) {
+  for (const [i, u, v, when] of b.title) {
+    paint(b, i, sheen(u * 0.05 + v * 0.1 + T * 0.2)); if (!when) continue;
+    const smear = Math.max(0, Math.sin(T * 0.9 + when)) ** 12; b.s[i * 3 + 1] = TYPE * (1 + smear); b.p[i * 3 + 1] = b.home[i * 3 + 1] + (3 - v) * TYPE * smear;
+  }
+}
 function hobbies() {
   const b = layout(), white = linear(0xf7f1fb), dark = linear(0x26262e), red = linear(0xd93a35), felt = linear(0xd2e23c), steel = linear(0xa7a3b3), cell = 0.12;
 
@@ -1211,7 +1235,7 @@ function hobbies() {
     if (Math.abs(x) < 1.35 && (Math.abs(y - 1.68) < 0.07 || Math.abs(y - 1.2) < 0.07)) return white;
     return dots.find((_, d) => Math.hypot(x - (d - 1) * 0.84, y - 0.54) < 0.31) ?? dark;
   };
-  fill(b, cell, [1.6, 2.45, 0.18], (x, y, z) => Math.abs(z) < 0.18 && (z > 0 ? slate(x, y) : dark));
+  fill(b, cell, [1.6, 2.45, 0.18], (x, y, z) => Math.abs(z) < 0.18 && (z > 0 ? slate(x, y) : dark), false);
   b.stick = fill(b, cell, [1.6, 0.42, 0.18], (x, y, z) => Math.abs(z) < 0.18 && y < 0.4 && stripes(-x, y));
   b.hinge = [0.32, -4.5, -0.9]; place(b, 0, b.n, ...b.hinge);
 
@@ -1227,20 +1251,23 @@ function hobbies() {
 
   // tennis
   b.ball = fill(b, 0.135, [1.3, 2.6, 1.3], (x, y, z) => inBall(x, y, z, 0, 1.2, 0, 1.18) && (Math.abs(Math.hypot(y - 1.2, z) - 0.86 + 0.4 * Math.sin(Math.atan2(z, y - 1.2) * 2)) < 0.12 && Math.abs(x) > 0.2 ? white : felt));
-  place(b, b.ball[0], b.ball[1], 0, 2.8, -1.5);
+  b.court = [-0.5, -1.7]; place(b, ...b.ball, 0, ...b.court);
 
   // poker
   const chips = b.n;
   for (const [dx, dz, high, c] of [[0, 0, 6, red], [1.75, 0.35, 4, dark], [0.75, 1.75, 2, white]]) for (let y = 0; y < high; y++) for (let r = y < high - 1 ? 3 : 0; r < 4; r++) for (let i = 0, m = [6, 13, 20, 26][r]; i < m; i++) { // only the top one is solid
     const a = i / m * Math.PI * 2 + hash(y + high) * 6; put(b, dx + Math.cos(a) * (r + 0.7) * 0.2, (y + 0.5) * 0.2, dz + Math.sin(a) * (r + 0.7) * 0.2, 0.2, 0.2, 0.15, upTurned(-a), r === 3 && i % 7 < 2 ? (c === white ? red : white) : c); }
   place(b, chips, b.n, 0, 3.2, 1);
+
+  const reading = b.n; book(b); place(b, reading, b.n, -0.7, 3.9, -1.3);
   b.home = b.p.slice();
   return rest(b, 0, 7);
 }
 function play(b, T) {
+  shimmer(b, T);
   // the ball bounces
-  const k = (T * 0.85) % 1, high = 9.6 * k * (1 - k), squash = 1 - 0.22 * Math.max(0, 1 - high * 3), wide = 1 / Math.sqrt(squash);
-  for (let i = b.ball[0]; i < b.ball[1]; i++) move(b, i, 2.8 + (b.home[i * 3] - 2.8) * wide, b.home[i * 3 + 1] * squash + high, -1.5 + (b.home[i * 3 + 2] + 1.5) * wide);
+  const k = (T * 0.85) % 1, high = 9.6 * k * (1 - k), squash = 1 - 0.22 * Math.max(0, 1 - high * 3), wide = 1 / Math.sqrt(squash), [bx, bz] = b.court;
+  for (let i = b.ball[0]; i < b.ball[1]; i++) move(b, i, bx + (b.home[i * 3] - bx) * wide, b.home[i * 3 + 1] * squash + high, bz + (b.home[i * 3 + 2] - bz) * wide);
   // the clapper lifts slowly and snaps shut
   const c = (T / 2.6) % 1, a = 0.5 * (c < 0.8 ? ease(c / 0.8) : Math.max(0, 1 - (c - 0.8) / 0.035)), [yaw, ox, oz] = b.hinge, cy = Math.cos(yaw), sy = Math.sin(yaw), ca = Math.cos(a), sa = Math.sin(a);
   const [X, Y, Z, W] = UP, hs = Math.sin(a / 2), hc = Math.cos(a / 2), q = [hc * X - hs * Y, hc * Y + hs * X, hc * Z + hs * W, hc * W - hs * Z], ys = Math.sin(yaw / 2), yc = Math.cos(yaw / 2);
@@ -1429,7 +1456,7 @@ function hello() {
   return rest(b, 0.28);
 }
 
-if (typeof module !== 'undefined') module.exports = { BRICKS, SIDE, PAGE, pile, portrait, focus, rotunda, hover, graduation, toss, castle, wobble, insides, trace, mirror, mimic, bell, pour, examples, copybook, belief, blackbox, probe, futures, forecast, markets, quote, newspaper, flutter, city, glow, economy, trade, shock, hobbies, play, collection, stir, hello, tilt };
+if (typeof module !== 'undefined') module.exports = { BRICKS, SIDE, PAGE, pile, portrait, focus, rotunda, hover, graduation, toss, castle, wobble, insides, trace, mirror, mimic, bell, pour, examples, copybook, belief, blackbox, probe, futures, forecast, markets, quote, newspaper, flutter, city, glow, economy, trade, shock, hobbies, play, READING, collection, stir, hello, tilt };
 </script>
 <script>
 const $ = q => document.querySelector(q);
