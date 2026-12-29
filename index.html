@@ -6,18 +6,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanjeev Subramanian</title>
 <script>document.documentElement.classList.remove("flat")</script> <!-- "flat" is the plain look, for browsers that can't run the 3D -->
-<noscript><style>.page { display: none } .page:target, .page:has(:target), main:not(:has(:target)) .page:first-child { display: block }</style></noscript>
+<noscript><style>html { overflow: visible !important } .page { display: none } .page:target, .page:has(:target), main:not(:has(:target)) .page:first-child { display: block }</style></noscript>
 <meta name="description" content="Sanjeev Subramanian, first year at UVA. Interested in AI security, safety, welfare, and quant.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap">
 <style>
-:root { --ink: #17181f; --ground: #cdbbd9; }
+:root { --ink: #17181f; --ground: #cdbbd9; --left: clamp(20px, 4.5vw, 76px); }
+html:has(:popover-open) { overflow: hidden; scrollbar-gutter: stable; } html:has(:popover-open) .tag { opacity: 0; } /* the page holds still while someone reads the notes */
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 500 clamp(18px, 1.55vw, 23px)/1.34 Anybody, system-ui, sans-serif; transition: color .2s; }
+body { --plate: color-mix(in srgb, var(--haze, var(--ground)), #fff 38%); margin: 0; background: var(--ground); color: var(--ink); font: 500 clamp(18px, min(1.55vw, 3svh), 23px)/1.34 Anybody, system-ui, sans-serif; transition: color .2s; }
 body.night { --ink: #f7f1fb; }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
-body::before { content: ""; position: fixed; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(68deg, var(--haze) 14%, transparent 48%); opacity: .9; } /* a little mist behind the words */
+body::before { content: ""; position: fixed; z-index: 1; inset: 0; pointer-events: none; background: var(--haze); opacity: .92; --right: calc(var(--left) + min(39vw, 24em)); --top: calc(var(--mist) + 1em); /* mist behind the words, as far as they go */
+  -webkit-mask: linear-gradient(90deg, #000 calc(var(--right) - 6em), rgb(0 0 0 / .8) calc(var(--right) - 2em), rgb(0 0 0 / .25) calc(var(--right) + 2em), transparent calc(var(--right) + 7em)), linear-gradient(to top, #000 var(--top), rgb(0 0 0 / .3) calc(var(--top) + 10%), transparent calc(var(--top) + 24%)); -webkit-mask-composite: source-in; mask-composite: intersect; } /* older browsers only know the first name for this */
+body.night::before { background: color-mix(in srgb, var(--haze), #100c38 60%); }
 main { position: relative; z-index: 2; pointer-events: none; }
 .stops, .here .say > * { pointer-events: auto; } /* the rest of the page lets clicks through to the bricks */
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .16em; }
@@ -29,38 +32,51 @@ section { height: 80svh; } /* how far it is to the next stop */
 section:last-of-type { height: 100svh; }
 section.long { height: 180svh; } .half { position: relative; top: 80svh; } /* two stops that share their words */
 .page:focus, section:focus, .half:focus { outline: none; }
-.say { position: fixed; left: clamp(20px, 4.5vw, 76px); top: 0; height: 100svh; max-width: min(41vw, 25em); padding: 108px 0 clamp(64px, 8svh, 90px); display: flex; flex-direction: column; align-items: flex-start; opacity: .002; } /* never quite 0, or some previews force it to show */
+.say { position: fixed; left: var(--left); top: 0; height: 100svh; max-width: min(39vw, 24em); padding: 108px 0 clamp(64px, 8svh, 90px); display: flex; flex-direction: column; align-items: flex-start; opacity: .002; } /* never quite 0, or some previews force it to show */
 .say > :first-child { margin-top: auto; }
 .here .say { opacity: 1; transition: opacity .06s; }
-h1, h2 { margin: 0 0 .16em -.03em; font-weight: 900; font-stretch: calc(54% + var(--wide, 64%)); font-size: clamp(min(50px, 13vw), 6.3vw, 112px); line-height: .94; letter-spacing: -.01em; white-space: nowrap; }
+h1, h2 { margin: 0 0 .16em -.03em; font-weight: 900; font-stretch: calc(54% + var(--wide, 64%)); font-size: clamp(min(50px, 13vw), min(6.3vw, 13svh), 112px); line-height: .94; letter-spacing: -.01em; white-space: nowrap; }
 .here h1, .here h2 { animation: widen .5s cubic-bezier(.2, .8, .2, 1); }
 @keyframes widen { from { font-stretch: 74%; } } /* a heading stretches out as you get to it */
 .still h1, .still h2 { animation: none; }
+@supports not selector(:popover-open) { .notes, .more button { display: none; } } /* a browser too old to open them */
 @media (prefers-reduced-motion: reduce) { .here h1, .here h2 { animation: none; } }
 h1 span { display: block; }
 h1 span + span { font-stretch: 72%; }
 p { margin: 0 0 .6em; max-width: 25em; text-wrap: pretty; }
-.when { max-width: none; font-size: .84em; font-weight: 800; text-wrap: balance; }
+.what { margin-bottom: .1em; font-size: 1.14em; font-weight: 800; line-height: 1.2; text-wrap: balance; } /* the project, under the big name of the place */
+.when { max-width: none; font-size: .84em; text-wrap: balance; }
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1em; margin: 0; } .more a { padding: 5px 0; }
 .hint { font-size: .84em; font-weight: 400; }
 ul { list-style: none; margin: 0; padding: 0; font-size: 1.25em; overflow-wrap: anywhere; }
 li { padding: .16em 0; }
 .plain { display: none; }
 
-#pages { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; gap: clamp(14px, 2vw, 30px); padding: 18px clamp(20px, 4.5vw, 76px); font-size: 16px; }
+#pages { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; gap: clamp(14px, 2vw, 30px); padding: 18px var(--left); font-size: 16px; }
 #pages a { text-decoration: none; padding: 8px 0; text-shadow: 0 0 4px var(--haze), 0 0 4px var(--haze), 0 0 9px var(--haze), 0 0 9px var(--haze); } /* readable even with bricks flying behind it */
 #pages a:first-child { margin-right: auto; font-weight: 900; }
 #pages a:hover, #pages a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; }
 /* the stops on a page, as a row of bricks */
-.stops { position: fixed; z-index: 3; top: 68px; right: clamp(20px, 4.5vw, 76px); display: flex; gap: 3px; font-size: 14px; font-weight: 700; }
-.stops a { --brick: var(--haze, var(--ground)); position: relative; padding: 8px 12px; background: var(--brick); box-shadow: inset 0 -3px rgb(0 0 0 / .14); text-decoration: none; white-space: nowrap; }
-.stops a::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 100%; height: 5px; background: repeating-linear-gradient(90deg, var(--brick) 0 9px, transparent 9px 15px); }
-.stops a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.stops { position: fixed; z-index: 3; top: 68px; right: var(--left); display: flex; gap: 3px; font-size: 14px; font-weight: 700; }
+.stops a, .more button { --brick: var(--haze, var(--ground)); position: relative; padding: 8px 12px; background: var(--brick); box-shadow: inset 0 -3px rgb(0 0 0 / .14); text-decoration: none; white-space: nowrap; }
+.stops a::before, .more button::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 100%; height: 5px; background: repeating-linear-gradient(90deg, var(--brick) 0 9px, transparent 9px 15px); }
+.stops a:hover, .more button:hover, .notes button:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .stops a[aria-current] { --brick: var(--ink); color: var(--haze, var(--ground)); }
+/* technical notes: press the small brick, and a big one covers the words */
+.more button { --brick: var(--plate); margin-top: 6px; font-size: .84em; font-weight: 700; }
+.notes { inset: auto auto 18px calc(var(--left) - 24px); width: min(47vw, 34em); min-height: calc(var(--mist, 0%) + 6px); max-height: calc(100svh - 116px); margin: 0; padding: 0 24px 14px; border: solid transparent; border-width: 9px 0 0; color: var(--ink); pointer-events: auto; overscroll-behavior: contain;
+  background: linear-gradient(var(--plate) 0 0) padding-box, repeating-linear-gradient(90deg, var(--plate) 0 24px, transparent 24px 40px) border-box; box-shadow: inset 0 -4px rgb(0 0 0 / .14), 0 16px 44px rgb(0 0 0 / .2); }
+@media (prefers-reduced-motion: no-preference) { :not(.still) > body .notes:popover-open { animation: snap .16s ease-out; } }
+@keyframes snap { from { transform: translateY(12px); } } /* never see-through, or the words behind would show */
+.notes header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 0 4px; background: var(--plate); }
+.notes h3 { margin: 0; font-size: 1em; font-weight: 800; }
+.notes p { max-width: none; margin: 0 0 .7em; font-size: .92em; line-height: 1.4; }
+.notes button { margin-right: -10px; padding: 11px 10px; font-size: 14px; font-weight: 700; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; }
 #reveal { padding: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
-#motion { position: fixed; z-index: 3; right: clamp(20px, 4.5vw, 76px); bottom: 14px; padding: 8px 10px; background: var(--haze, var(--ground)); font-size: 14px; font-weight: 700; }
+#motion { position: fixed; z-index: 3; right: var(--left); bottom: 14px; padding: 8px 10px; background: var(--haze, var(--ground)); font-size: 14px; font-weight: 700; }
 #motion:hover, #reveal:hover { text-decoration: underline; text-decoration-thickness: 3px; }
-.shocks button { font-weight: 800; padding: .5em .8em; background: var(--ink); color: #e2c0f4; margin: 0 6px 6px 0; }
+.shocks { font-size: .92em; } .shocks button { font-weight: 800; padding: .5em .8em; background: var(--ink); color: #e2c0f4; margin: 0 6px 6px 0; }
 .shocks button:hover { background: #e2c0f4; color: var(--ink); }
 /* labels sit on a flat tile, so they stay readable over the bricks */
 .tag { position: fixed; z-index: 1; left: 0; top: 0; padding: 6px 10px; background: var(--haze); font-size: 16px; font-weight: 700; white-space: pre; opacity: 0; transition: opacity .25s; }
@@ -68,10 +84,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 10
 
 @media (max-aspect-ratio: 1/1) { /* tall window: the words sit under the bricks */
   .say { max-width: min(100vw - 40px, 25em); }
-  body::before { background: linear-gradient(to top, var(--haze) calc(var(--mist) - 10%), transparent calc(var(--mist) + 8%)); opacity: .92; }
+  body::before { -webkit-mask: linear-gradient(to top, #000 calc(var(--mist) - 10%), transparent calc(var(--mist) + 8%)); }
+  .notes { width: min(100vw - 20px, 34em); left: max(10px, var(--left) - 24px); bottom: 10px; max-height: calc(100svh - 112px); }
 }
 /* a phone on its side */
-@media (max-height: 520px) { body::before { background: linear-gradient(78deg, var(--haze) 26%, transparent 54%); opacity: .96; } body { font-size: 15px; } h1, h2 { font-size: 36px; } .say { max-width: 45vw; padding: 52px 0 36px; overflow-y: auto; } .stops { top: 58px; } .shocks { font-size: 13px; } .tag { display: none; } ul { font-size: 1.05em; } }
+@media (max-height: 520px) { body::before { opacity: .96; --top: 100%; --right: calc(var(--left) + 45vw); } .notes { left: 14px; bottom: 8px; width: calc(100vw - 28px); max-height: calc(100svh - 24px); } .notes p { max-width: 46em; } body { font-size: 15px; } h1, h2 { font-size: 36px; } .say { top: 55px; height: calc(100svh - 55px); max-width: 45vw; padding: 0 0 36px; overflow-y: auto; } .say:has(.more button) { padding-bottom: 8px; } .stops { top: 58px; font-size: 12px; } .stops a { padding: 9px 8px; } .shocks { font-size: 13px; } .tag { display: none; } ul { font-size: 1.05em; } }
 @media (max-height: 380px) { body { font-size: 14px; } h1, h2 { font-size: 30px; } }
 @media (max-width: 700px) and (max-aspect-ratio: 1/1) {
   body { font-size: 17px; }
@@ -81,20 +98,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 10
   #pages a:first-child { margin-right: 0; }
   .stops { top: 52px; left: 20px; right: 20px; gap: 2px; font-size: min(13px, 3.3vw); }
   .stops a { flex: auto; padding: 8px 4px; text-align: center; }
-  .say { padding-bottom: 58px; }
+  .say { padding-bottom: 58px; } .say:has(.more button) { padding-bottom: 14px; } .more button { margin-right: 130px; } /* the notes brick sits beside the motion button */
+  .what { font-size: 1em; }
   ul { font-size: 1.06em; }
   .tag, #motion { font-size: 13px; }
   .tag { white-space: pre-line; max-width: 37vw; }
   .shocks { font-size: min(15px, 3.8vw); } .shocks button { padding: .6em .6em; margin-right: 2px; }
 }
-@media (max-width: 340px) { #pages { font-size: 12px; } }
+@media (max-width: 360px) { #pages { font-size: 12px; } .stops a { padding: 9px 3px; } }
+@media (max-width: 360px), (max-width: 700px) and (max-height: 600px) { .tag { max-width: 105px; padding: 5px 7px; font-size: 12px; } }
 @media (max-width: 700px) and (max-height: 640px) and (max-aspect-ratio: 1/1) { body { font-size: 15px; } h1, h2 { font-size: 36px; } }
 
 /* No JavaScript or no WebGL: a plain page that still says everything. */
 .flat #world, .flat .tag, .flat .shocks, .flat .hint, .flat #motion { display: none; }
 .flat body { --ink: #17181f; --haze: var(--ground) !important; }
 .flat #pages { background: var(--ground); }
-.flat section { height: auto; padding: 120px clamp(20px, 4.5vw, 76px) 3vh; } .flat .half { top: 0; }
+.flat section { height: auto; padding: 120px var(--left) 3vh; } .flat .half { top: 0; }
 .flat .say { position: static; height: auto; padding: 0; opacity: 1; }
 .flat .say > * { pointer-events: auto; }
 .flat .plain { display: block; width: min(420px, 88vw); height: auto; margin-top: 1em; }
@@ -142,56 +161,105 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 10
   <section id="uva" tabindex="-1">
     <div class="say">
       <h2>uva</h2>
+      <p class="what">memorization in language models</p>
       <p class="when">undergraduate llm researcher, since sep 2026</p>
-      <p>studying when language models start memorizing their data, and stop learning patterns. i train models of different sizes on made-up patterns, then check what they learned, and what they just copied.</p>
+      <p>studying how models learn patterns, how they memorize, and how size changes both. i train them on made-up data with patterns i already know. that lets me measure how close a model gets to the real pattern, and how much better it does on examples it's already seen.</p>
+      <p class="more"><button popovertarget="uva-notes">technical notes</button></p>
+    </div>
+    <div class="notes" id="uva-notes" popover autofocus tabindex="-1" role="dialog" aria-labelledby="uva-title">
+      <header><h3 id="uva-title">uva notes</h3> <button popovertarget="uva-notes" popovertargetaction="hide">close</button></header>
+      <p>the lab built the data, and the basic measurements. i run the experiments that compare model sizes.</p>
+      <p>the data is made from rules we know exactly, so every next step has true odds to check against. i compare the model's odds to those. the closer they are, the better it learned the pattern.</p>
+      <p>to check for memorizing, i compare how it does on sequences from training with new ones made from the same rules. a model that only learned the rules should do the same on both.</p>
+      <p>every size gets the same rules, and the same training data. then i repeat it all with new random seeds, since one run can fool you.</p>
+      <p>in one experiment, the bigger models were too unstable to tell anything from. i lowered the learning rate, and decided up front which sizes would count. there's a control that can't memorize, and if it can't learn the pattern at some size, that size is out.</p>
+      <p>made-up data is simpler than real language. that keeps the measurements exact, but it might not carry over. the results aren't out yet, so i left them off.</p>
+      <p>the two walls here are a toy version. the right one is a small network, training in your browser. it picks up the stripes first, and copies the mistakes later.</p>
     </div>
     <span class="tag" data-at="-2.95,6.75,0">training data</span>
     <span class="tag" data-at="2.95,6.75,0" id="score">the model</span>
   </section>
 
-  <section id="apl" tabindex="-1"><div class="say">
-    <h2>jhuapl</h2>
-    <p class="when">ai red-teaming researcher, since nov 2026</p>
-    <p>red-teaming black-box ai models. helping build a system that writes harmful prompts to test them.</p>
-  </div></section>
+  <section id="apl" tabindex="-1">
+    <div class="say">
+      <h2>jhuapl</h2>
+      <p class="what">red-teaming black-box ai models</p>
+      <p class="when">ai red-teaming researcher, since nov 2026</p>
+      <p>helping build a system that writes harmful prompts to test ai models. it's hard to score how harmful an answer is, but easier to pick the worse of two. i'm starting with the part that learns from those picks. i built a small version of my own to learn how it works, and tested it on made-up judges whose preferences i knew.</p>
+      <p class="more"><button popovertarget="apl-notes">technical notes</button></p>
+    </div>
+    <div class="notes" id="apl-notes" popover autofocus tabindex="-1" role="dialog" aria-labelledby="apl-title">
+      <header><h3 id="apl-title">jhuapl notes</h3> <button popovertarget="apl-notes" popovertargetaction="hide">close</button></header>
+      <p>each pick is a small clue about what makes an answer worse. my small version keeps a best guess, and how unsure it is about that guess. being unsure is useful, because it can show what to ask about next. mine doesn't do that yet. it just gets random pairs.</p>
+      <p>i made up the judges, so i knew their real preferences. for a typical judge, four times as many picks cut the error about in half, which is as fast as it should go.</p>
+      <p>i also checked if its error bars were honest. they were close, maybe a little too confident.</p>
+      <p>my made-up judges never change their minds, and real people do. my version also refits on every pick it's ever seen, which gets slow after a while.</p>
+      <p>the full system isn't public, so this only covers my small version.</p>
+    </div>
+  </section>
 
   <section id="rekursiv" tabindex="-1">
     <div class="say">
       <h2 style="--wide:14%">rekursiv.ai</h2>
+      <p class="what">tests for forecasting models</p>
       <p class="when">open source contributor, since oct 2026</p>
-      <p>building tests for forecasting models. part of <a href="https://github.com/rekursiv-ai/priml">priml</a>, their open source framework. my tests are simulated springs, with hidden masses, glitchy sensors, and rules that change partway.</p>
-      <p><a href="https://github.com/rekursiv-ai/priml/pulls?q=is%3Apr+is%3Amerged+author%3Asanjeev0813">see what's merged</a></p>
+      <p>part of <a href="https://github.com/rekursiv-ai/priml">priml</a>, their open source framework. can a model keep up when the rules change? i built a benchmark out of simulated springs that change partway, and scored seven methods on new ones. after a change, a popular model's error about doubled. a physics fit that knew the type of equation, and only used the newest readings, was almost perfect.</p>
+      <p class="more"><a href="https://github.com/rekursiv-ai/priml/pull/584">see the benchmark</a> <a href="https://github.com/rekursiv-ai/priml/pulls?q=is%3Apr+is%3Amerged+author%3Asanjeev0813">see what's merged</a> <button popovertarget="rekursiv-notes">technical notes</button></p>
+    </div>
+    <div class="notes" id="rekursiv-notes" popover autofocus tabindex="-1" role="dialog" aria-labelledby="rekursiv-title">
+      <header><h3 id="rekursiv-title">rekursiv.ai notes</h3> <button popovertarget="rekursiv-notes" popovertargetaction="hide">close</button></header>
+      <p>the rules always change while the model is still watching, so what it needs is already in front of it. the physics fit shows that, since it works out the new rules from just the newest readings.</p>
+      <p>given the whole history instead, the same physics fit went from almost perfect to worse than the popular model (dlinear). the old readings were throwing it off.</p>
+      <p>there are two sets of springs for scoring. one is like the training springs, and the results above come from it. the other has springs outside that range, like stiffer or softer ones, and each method finishes training before it sees any of them. every score has an uncertainty range, since a few odd springs can move the average.</p>
+      <p>every trained model did a lot worse on that second set. more data, or longer training, helped in places, but didn't close the gap.</p>
+      <p>later versions hide some of the masses, and add noise, and sensors that cut out. i threw one out for being unfair. two different springs could explain the same readings, and then do different things. now each new version gets checked, to make sure the readings point to just one future.</p>
+      <p>the springs are made up, and this version has no noise. the physics fit was also told the type of equation, and how far back was safe to look. you usually don't get that in real life. and on the second set of springs, the popular model did better after a change on average, not worse.</p>
     </div>
     <span class="tag" data-at="3.4,4.75,-0.95">what happens</span>
     <span class="tag" data-at="2.6,-0.85,1.6">the model's guess</span>
   </section>
 
-  <section id="lakefront" tabindex="-1"><div class="say">
-    <h2>lakefront<br>labs</h2>
-    <p class="when">quantitative researcher, since oct 2026</p>
-    <p>researching trading strategies for prediction markets. focusing on nba, weather, and rfqs. i built a model that predicts nba games from injuries, ratings, and schedules, and a backtester to try ideas on past games.</p>
-  </div></section>
+  <section id="lakefront" tabindex="-1">
+    <div class="say">
+      <h2>lakefront<br>labs</h2>
+      <p class="what">strategies for prediction markets</p>
+      <p class="when">quantitative researcher, since oct 2026</p>
+      <p>focusing on nba, weather, and rfqs. i built a model that predicts nba games from injuries, ratings, and schedules, and a backtester to try ideas on past games. i test it on a season it never trained on, against the market's own price. one version looked like it made money, but it was using injury news from hours after the price.</p>
+      <p class="more"><button popovertarget="lakefront-notes">technical notes</button></p>
+    </div>
+    <div class="notes" id="lakefront-notes" popover autofocus tabindex="-1" role="dialog" aria-labelledby="lakefront-title">
+      <header><h3 id="lakefront-title">lakefront labs notes</h3> <button popovertarget="lakefront-notes" popovertargetaction="hide">close</button></header>
+      <p>the version that looked good was buying at the morning price, but the model had injury news from later that day. when i moved the price to an hour before the game, the profit went away.</p>
+      <p>now a test only gets prices i could've actually paid, with fees, and a little extra in case the fill is worse.</p>
+      <p>the model only trains on games before the ones it predicts. i grade it against the market on the same games. it picks about as many winners, but the market is still better at the exact odds.</p>
+      <p>try enough rules, and some will look good by luck. so i write down the rule, and what counts as passing, before i open any new games. i've looked at last season so much that it isn't a blind test anymore.</p>
+      <p>the backtest still assumes the price on the screen holds for any order size. i don't have last season's order books to check that.</p>
+    </div>
+  </section>
 </div>
 
 <div class="page" id="research" tabindex="-1" hidden>
   <nav class="stops" aria-label="on this page"><a href="#nyu">nyu &amp; brandeis</a> <a href="#energies">first paper</a> <a href="#cmu">carnegie mellon</a></nav>
   <section id="nyu" tabindex="-1"><div class="say">
     <h2>nyu &amp;<br>brandeis</h2>
+    <p class="what">did the news sell war bonds?</p>
     <p class="when">economic history &amp; nlp researcher, summers 2024 &amp; 2025</p>
-    <p>did the news sell war bonds? i ran thousands of wwii newspaper articles through nlp to check. over the whole war it didn't look like it, but later on it might have. i also traced who owned us debt in the nineteenth century.</p>
+    <p>i ran thousands of wwii newspaper articles through nlp to check. over the whole war it didn't look like it, but later on it might have. i also traced who owned us debt in the nineteenth century.</p>
   </div></section>
 
   <section id="energies" tabindex="-1"><div class="say">
     <h2>my first<br>paper</h2>
+    <p class="what">how much power will a city need tomorrow?</p>
     <p class="when">coauthor, with george mason &amp; the university of liverpool, mar 2024 to dec 2025</p>
-    <p>how much power will a city need tomorrow? helped test a few models on cities across the us. i worked on the data, the methods, and the testing. the simplest model did best at looking further ahead.</p>
+    <p>helped test a few models on cities across the us. i worked on the data, the methods, and the testing. the simplest model did best at looking further ahead.</p>
     <p><a href="https://doi.org/10.3390/en19010176">read it in Energies</a></p>
   </div></section>
 
   <section id="cmu" tabindex="-1"><div class="say">
     <h2 style="--wide:50%">carnegie<br>mellon</h2>
+    <p class="what">a simulated economy</p>
     <p class="when">economics researcher, summer 2025</p>
-    <p>i worked on a simulated economy, and added rate hikes, job losses, and stimulus to it. then i checked it against real unemployment and price data. <a href="https://github.com/sanjeev0813/agentomics-continuation">see the code</a></p>
+    <p>i added rate hikes, job losses, and stimulus to it. then i checked it against real unemployment and price data. <a href="https://github.com/sanjeev0813/agentomics-continuation">see the code</a></p>
     <p class="shocks"><button data-shock="rates">raise rates</button> <button data-shock="jobs">cut jobs</button> <button data-shock="checks">send checks</button></p>
   </div></section>
 </div>
@@ -1511,9 +1579,10 @@ document.documentElement.classList.toggle('still', !motion);
 const pages = [...document.querySelectorAll('.page')], tabs = [...document.querySelectorAll('#pages a')];
 let shown = null, marks = [], tops = [], stopAt = 0, onTurn = () => {}; // the stops on the open page, how far down they are, and where the scrollbar is among them: 1.5 is halfway from the second to the third
 const heightOf = p => { const n = Math.min(Math.floor(p), tops.length - 1); return tops[n] + (p - n) * ((tops[n + 1] ?? tops[n]) - tops[n]); };
+const shutNotes = () => { for (const n of document.querySelectorAll('.notes')) n.hidePopover?.(); };
 function turnPage(hash, to) {
   const spot = document.getElementById(hash.slice(1)), next = spot?.closest('.page') ?? pages[0], arriving = !shown, turning = next !== shown, from = scrollY;
-  shown = next;
+  shown = next; shutNotes(); // Back can turn the page while some are open
   for (const p of pages) p.hidden = p !== shown;
   for (const a of tabs) if (a.hash.slice(1) === shown.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   document.title = shown === pages[0] ? 'Sanjeev Subramanian' : `${shown.id} | Sanjeev Subramanian`;
@@ -1536,7 +1605,7 @@ addEventListener('resize', () => { // turning a phone keeps you at the same stop
   if (tops.some((t, k) => Math.abs(t - was[k]) > 1)) scrollTo(0, heightOf(at)); look();
 });
 addEventListener('focusin', e => { // someone going through the links with a keyboard gets each link's stop
-  const s = e.target.closest('section'); if (s && s !== e.target && !s.matches('.here, .flat *')) { scrollTo(0, s.offsetTop); look(); }
+  const s = e.target.closest('section'); if (s && s !== e.target && !s.matches('.here, .flat *')) { shutNotes(); scrollTo(0, s.offsetTop); look(); }
 });
 const keepPlace = () => history.replaceState({ stopAt }, '');
 history.scrollRestoration = 'manual';
@@ -1687,9 +1756,10 @@ for (const a of document.querySelectorAll('a[href^="#"]')) a.onclick = e => { //
   let sharp = Math.min(devicePixelRatio, 1.5), wide = 1, row = [], dirty = true; // row: the scenes on the open page
   // The words go beside the bricks on a wide screen and under them on a tall one. Either way the scene backs off until it fits in the space that is left. far: how much, slide: which way the picture moves.
   function makeRoom(s, w, h) {
-    const say = s.el.closest('section').querySelector('.say'), words = say.offsetTop + say.firstElementChild.offsetTop, right = say.offsetLeft + say.offsetWidth, most = 2.4; // any further and you would see where the world ends
-    if (wide > 1) return Object.assign(s, { far: Math.min(most, Math.max(1, 1.62 / wide, (h < 520 ? 0.5 : 0.42) * h / Math.max(1, 0.7 * w - right - 10))), slide: [-w * 0.2, 0], mist: 0 });
-    Object.assign(s, { far: Math.min(most, Math.max(1.3, 0.92 / wide, 0.77 * h / Math.max(1, words - 88))), slide: [0, h / 2 - (words + 88) / 2], mist: 100 - words / h * 100 }); // 88: where the menu ends
+    const say = s.el.closest('section').querySelector('.say'), words = say.offsetTop + say.firstElementChild.offsetTop, right = say.offsetLeft + say.offsetWidth, mist = 100 - words / h * 100, most = 2.4; // any further and you would see where the world ends
+    s.floor = wide > 1 ? h : words - 6; // labels stay above this and below the menu, and hide if that leaves them no room
+    if (wide > 1) return Object.assign(s, { far: Math.min(most, Math.max(1, 1.62 / wide, (h < 520 ? 0.5 : 0.42) * h / Math.max(1, 0.7 * w - right - 10))), slide: [-w * 0.2, 0], mist });
+    Object.assign(s, { far: Math.min(most, Math.max(1.3, 0.92 / wide, 0.77 * h / Math.max(1, words - 88))), slide: [0, h / 2 - (words + 88) / 2], mist }); // 88: where the menu ends
   }
   function resize() {
     const w = innerWidth, h = innerHeight; wide = w / h;
@@ -1805,10 +1875,10 @@ for (const a of document.querySelectorAll('a[href^="#"]')) a.onclick = e => { //
   function whereWeAre(dt) {
     flow = motion ? mix(flow, stopAt, 1 - Math.exp(-dt * 7)) : stopAt;
     paused = stopAt === last ? paused + dt : 0; last = stopAt; calm = mix(calm, paused > 0.3 ? 1 : 0, 1 - Math.exp(-dt * 5));
-    const n = Math.min(Math.floor(flow), row.length - 1), a = row[n], b = row[n + 1] ?? a, go = clamp((flow - n - 0.2) / 0.6);
-    if (!motion) return [a, b, Math.round(go)];
-    if (jump && (jump.go += dt / 1.2) < 1) return [jump.from, go < 0.5 ? a : b, Math.max(0, jump.go)];
-    jump = null; return [a, b, mix(go, Math.round(go), calm)]; // stop scrolling halfway and the nearer build finishes itself
+    const n = Math.min(Math.floor(flow), row.length - 1), a = row[n], b = row[n + 1] ?? a, go = clamp((flow - n - 0.2) / 0.6), near = Math.round(stopAt) > n ? 1 : 0; // near: the one whose words are showing
+    if (!motion) return [a, b, near];
+    if (jump && (jump.go += dt / 1.2) < 1) return [jump.from, near ? b : a, Math.max(0, jump.go)];
+    jump = null; return [a, b, mix(go, near, calm)]; // stop scrolling halfway and the nearer build finishes itself
   }
   // Where the camera and the light are. They glide towards what a scene wants, so a second click halfway through never makes a jump.
   let view = null;
@@ -1828,9 +1898,9 @@ for (const a of document.querySelectorAll('a[href^="#"]')) a.onclick = e => { //
   }
   function setTags(settled) {
     for (const tag of shown.querySelectorAll('.tag')) {
-      const on = settled && tag.parentElement === current.el; tag.classList.toggle('on', on); if (!on) continue;
-      const v = new THREE.Vector3(...tag.dataset.at.split(',')).project(camera);
-      tag.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px, ${(1 - v.y) / 2 * innerHeight}px) translate(-50%, -100%)`;
+      const on = settled && tag.parentElement === current.el && current.floor > 210; tag.classList.toggle('on', on); if (!on) continue;
+      const v = new THREE.Vector3(...tag.dataset.at.split(',')).project(camera), y = Math.max((wide > 1 ? 106 : 88) + tag.offsetHeight, Math.min(current.floor, (1 - v.y) / 2 * innerHeight));
+      tag.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px, ${y}px) translate(-50%, -100%)`;
     }
   }
   function frame(now) {
