@@ -736,6 +736,8 @@ function fill(b, cell, [w, h, d], colour, back = true, below = true) {
   }
   return [from, b.n];
 }
+// Makes everything built since `from` smaller, bricks and all.
+function shrink(b, from, k) { for (let i = from * 3; i < b.n * 3; i++) { b.p[i] *= k; b.s[i] *= k; } }
 // One long brick from one point to another.
 function rod(b, [x, y, z], [x2, y2, z2], thick, c) {
   const long = Math.hypot(x2 - x, y2 - y, z2 - z), dx = (x2 - x) / long, dy = (y2 - y) / long, dz = (z2 - z) / long, n = Math.hypot(dx, dy, 1 + dz);
@@ -1251,7 +1253,7 @@ function hobbies() {
 
   // tennis
   b.ball = fill(b, 0.135, [1.3, 2.6, 1.3], (x, y, z) => inBall(x, y, z, 0, 1.2, 0, 1.18) && (Math.abs(Math.hypot(y - 1.2, z) - 0.86 + 0.4 * Math.sin(Math.atan2(z, y - 1.2) * 2)) < 0.12 && Math.abs(x) > 0.2 ? white : felt));
-  b.court = [-0.5, -1.7]; place(b, ...b.ball, 0, ...b.court);
+  shrink(b, b.ball[0], 0.61); b.court = [-0.37, -2.7]; place(b, ...b.ball, 0, ...b.court); // seen between the weights, well behind them
 
   // poker
   const chips = b.n;
@@ -1266,7 +1268,7 @@ function hobbies() {
 function play(b, T) {
   shimmer(b, T);
   // the ball bounces
-  const k = (T * 0.85) % 1, high = 9.6 * k * (1 - k), squash = 1 - 0.22 * Math.max(0, 1 - high * 3), wide = 1 / Math.sqrt(squash), [bx, bz] = b.court;
+  const k = (T * 0.7) % 1, high = 14 * k * (1 - k), squash = 1 - 0.22 * Math.max(0, 1 - high * 3), wide = 1 / Math.sqrt(squash), [bx, bz] = b.court;
   for (let i = b.ball[0]; i < b.ball[1]; i++) move(b, i, bx + (b.home[i * 3] - bx) * wide, b.home[i * 3 + 1] * squash + high, bz + (b.home[i * 3 + 2] - bz) * wide);
   // the clapper lifts slowly and snaps shut
   const c = (T / 2.6) % 1, a = 0.5 * (c < 0.8 ? ease(c / 0.8) : Math.max(0, 1 - (c - 0.8) / 0.035)), [yaw, ox, oz] = b.hinge, cy = Math.cos(yaw), sy = Math.sin(yaw), ca = Math.cos(a), sa = Math.sin(a);
@@ -1279,7 +1281,8 @@ function play(b, T) {
 }
 // His three favourite lego sets: rivendell in the middle, the guardian dragon on its left, the koenigsegg jesko absolut on its right.
 // The valley of Imladris: a gorge with a waterfall, a hall and tower on one side, the council pavilion on the other. It is laid out big, then shrunk.
-const SMALL = 0.74, BEHIND = -0.9, stream = z => 0.55 + 0.35 * Math.sin(z * 0.9 + 0.6);
+const SMALL = 0.74, VALLEY = [0.3, -0.9], stream = z => 0.55 + 0.35 * Math.sin(z * 0.9 + 0.6);
+const inValley = (x, y, z) => [x * SMALL + VALLEY[0], y * SMALL, z * SMALL + VALLEY[1]]; // from where it was laid out to where it ends up
 function rivendell(b) {
   const start = b.n, stone = linear(0xa39c94), moss = linear(0x8a9156), cream = linear(0xf0e2cd), roof = linear(0x5f86a3), gold = [1, 0.6, 0.12], shadow = linear(0x5b5560), fine = 0.15, thin = (...at) => at.every(v => v > 0 && v < fine); // thin: one brick thick
   const rock = (x, z) => { // height of the cliffs and terraces, zero where the water runs
@@ -1331,11 +1334,11 @@ function rivendell(b) {
   while (b.n < b.run[1]) put(b, 0.9, 0.05, 0, 0.2, 0.4, 0.07, UP, hash(b.n) > 0.8 ? foam : blue);
   b.loose = [b.n, b.n + 36]; // leaves coming down
   while (b.n < b.loose[1]) put(b, 0, 1, 0, 0.12, 0.12, 0.04, UP, autumn[b.n % 4]);
-  for (let i = start; i < b.n; i++) { for (let c = 0; c < 3; c++) { b.p[i * 3 + c] *= SMALL; b.s[i * 3 + c] *= SMALL; } b.p[i * 3 + 2] += BEHIND; }
+  shrink(b, start, SMALL); place(b, start, b.n, 0, ...VALLEY);
 }
 const deck = x => 1.35 - (x / 2.5) ** 2 * 1.2; // the top of the bridge, x from its middle
 function runWater(b, T) {
-  const at = (i, x, y, z) => move(b, i, x * SMALL, y * SMALL, z * SMALL + BEHIND);
+  const at = (i, x, y, z) => move(b, i, ...inValley(x, y, z));
   for (let i = b.falls[0]; i < b.falls[1]; i++) { const t = (T * 0.55 + hash(i)) % 1; at(i, stream(-1.6) + (hash(i + 7) - 0.5) * 0.95, Math.max(0.1, 3.1 * (1 - t * t)), -1.62 + t * 0.32 + hash(i + 3) * 0.12); }
   for (let i = b.run[0]; i < b.run[1]; i++) { const t = (T * 0.14 + hash(i)) % 1, z = -1.4 + t * 4.4; at(i, stream(z) + (hash(i + 7) - 0.5) * 0.95, 0.06 + 0.03 * Math.sin(T * 3 + i), z); }
   for (let i = b.loose[0]; i < b.loose[1]; i++) { const t = (T * 0.12 + hash(i)) % 1, [x, y, z] = b.leaves[i % b.leaves.length]; at(i, x + (hash(i + 5) - 0.5) + Math.sin(T * 1.3 + i) * 0.25 + t * 0.7, Math.max(0.08, y * (1 - t)), z + (hash(i + 9) - 0.5) + t * 0.8); }
@@ -1358,11 +1361,11 @@ const FELLOWSHIP = [ // in marching order: Gandalf, Aragorn, Frodo, Sam, Legolas
   { legs: 0x3f3226, body: 0x7a2f26, hair: 0x8a8d92, beard: 0xb5532a, short: 1 }, { legs: 0x5a4632, body: 0xc9a23a, hair: 0x8a5a30, short: 1 }, { legs: 0x4a3b2c, body: 0x2f6f8f, hair: 0x6f4526, short: 1 },
   { legs: 0x2f2a26, body: 0x5e1f22, hair: 0x9a6a3a, shield: 0xb9bcc2 }];
 // Across the terrace, over the bridge, and in at the hall. t is 0..1.
-function march(t) { const x = mix(-1.75, 3.15, t), u = x - 0.75; return [x * SMALL, (Math.abs(u) < 1.8 ? Math.max(deck(u), u < 0 ? 0.9 : 1.2) : u < 0 ? 0.9 : 1.2) * SMALL, 1.55 * SMALL + BEHIND]; }
+function march(t) { const x = mix(-1.75, 3.15, t), u = x - 0.75; return inValley(x, Math.max(Math.abs(u) < 1.8 ? deck(u) : 0, u < 0 ? 0.9 : 1.2), 1.55); }
 
 // The guardian dragon, standing on its rock over a red gate. Everything is built round the origin, facing us.
 const WING = [[0, 0], [0.62, 0.72], [1.22, 0.52], [1.58, 0.02], [1.74, -0.82], [1.36, -0.5], [1.04, -0.68], [0.76, -0.96], [0.52, -0.55], [0.2, -0.62]]; // outline, from the shoulder: out, up
-const DRAGON = [-4.1, 1.2, 0.3], SHOULDER = [0.2, 2.72, -0.16]; // where it stands and how far it is turned; where a wing joins
+const DRAGON = [-4.6, 1.2, 0.5, 0.82], SHOULDER = [0.2, 2.72, -0.16].map(v => v * DRAGON[3]); // where it stands, how far it is turned, and its size; where a wing joins
 function dragon(b) {
   const green = linear(0x1f8f45), dark = linear(0x15652f), tan = linear(0xd9bf8c), brown = linear(0x6b3a22), black = linear(0x23242b), grey = linear(0x565962), red = linear(0xc8242f), gold = linear(0xd9a02c), leaf = linear(0xc9822b), water = linear(0x7fd0e6), from = b.n;
   fill(b, 0.16, [0.96, 0.17, 0.96], (x, y, z) => Math.hypot(x, z) < 0.98 && (Math.hypot(x, z) > 0.8 ? black : hash(Math.round(x * 6) * 13 + Math.round(z * 6)) > 0.5 ? linear(0x6f7a45) : grey), false, false);
@@ -1385,12 +1388,12 @@ function dragon(b) {
   }
   put(b, 0, 2.62, 0.3, 0.12, 0.12, 0.08, FRONT, [2.2, 0.5, 0.08]);
   const tail = [[0, 1.95, -0.16], [-0.12, 1.5, -0.3], [-0.5, 1.22, -0.16], [-0.72, 0.98, 0.1], [-0.7, 0.8, 0.26]]; tail.slice(1).forEach((p, k) => rod(b, tail[k], p, 0.2 - k * 0.035, k === 3 ? gold : k & 1 ? dark : green));
-  b.ring = [b.n, b.n + 19]; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; put(b, 0.02 + Math.cos(a) * 0.19, 3.66 + Math.sin(a) * 0.19, 0.03, 0.055, 0.055, 0.055, FRONT, gold); }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; put(b, 0.02 + Math.cos(a) * 0.19, 3.66 + Math.sin(a) * 0.19, 0.03, 0.055, 0.055, 0.055, FRONT, gold); }
   for (let i = 0; i < 3; i++) put(b, 0.02, 3.6 + i * 0.06, 0.03, 0.09 - i * 0.02, 0.09 - i * 0.02, 0.07, UP, [2.8, 1.1, 0.12]);
   for (const x of [0.32, 0.64]) rod(b, [x, 0.14, 0.56], [x, 0.82, 0.56], 0.07, red); rod(b, [0.18, 0.86, 0.56], [0.78, 0.86, 0.56], 0.08, red); rod(b, [0.26, 0.7, 0.56], [0.7, 0.7, 0.56], 0.05, red); // the gate
   for (const [x, z, y] of [[-0.6, 0.35, 0.55], [0.74, -0.1, 0.5]]) { rod(b, [x, 0.14, z], [x * 1.1, y, z], 0.06, brown); for (let i = 0; i < 9; i++) put(b, x * 1.1 + (hash(i) - 0.5) * 0.4, y + 0.04 + (i % 3) * 0.08, z + (hash(i + 4) - 0.5) * 0.3, 0.13, 0.13, 0.05, UP, i % 3 ? leaf : brown); }
-  minifigAt(b, { legs: 0xf2efe6, body: 0xf2efe6, hair: 0xd9a02c, hat: 1, beard: 0xeeeeee, staff: 0xd9a02c }, -0.24, 0.74, 0.15, 0); // Master Wu
-  place(b, from, b.n, DRAGON[2], DRAGON[0], DRAGON[1]);
+  minifigAt(b, { legs: 0xf2efe6, body: 0xf2efe6, hair: 0xd9a02c, hat: 1, beard: 0xeeeeee, staff: 0xd9a02c }, [-0.24, 0.15, 0.74], 0); // Master Wu
+  shrink(b, from, DRAGON[3]); place(b, from, b.n, DRAGON[2], DRAGON[0], DRAGON[1]);
 
   const inside = (u, v) => WING.reduce((is, [x, y], k) => { const [X, Y] = WING[(k + 1) % WING.length]; return y > v !== Y > v && u < (X - x) * (v - y) / (Y - y) + x ? !is : is; }, false), skin = linear(0x2f9d4f), cell = 0.115;
   b.wings = [-1, 1].map(side => { // built round the shoulder, so they can beat
@@ -1398,13 +1401,14 @@ function dragon(b) {
     for (let v = -0.95; v < 0.72; v += cell) for (let u = cell / 2; u < 1.76; u += cell) if (inside(u, v) && hash(Math.round(u * 40) + Math.round(v * 40) * 7) > 0.035) put(b, side * u, v, 0, cell * 1.05, cell * 1.05, 0.05, FRONT, shade(skin, b.n, 0.25));
     [0, 1, 2, 3].forEach(k => bone(WING[k], WING[k + 1], 0.06, k ? black : green)); bone(WING[1], WING[7], 0.055, black);
     [[1, 0.03, 0.2], [4, 0.02, -0.2], [7, -0.04, -0.18]].forEach(([k, du, dv]) => bone(WING[k], [WING[k][0] + du, WING[k][1] + dv], 0.05, gold));
-    return [from, b.n, side];
+    shrink(b, from, DRAGON[3]); return [from, b.n, side];
   });
+  b.dragon = [from, b.n]; // so the test can check it stands clear
 }
-function minifigAt(b, look, x, z, y, yaw) { const [from, to] = minifig(b, look); place(b, from, to, yaw, x, z, y); }
+function minifigAt(b, look, [x, y, z], yaw) { const [from, to] = minifig(b, look); place(b, from, to, yaw, x, z, y); }
 
 // The koenigsegg jesko absolut: low nose, high fenders, a round cabin, a long tail with two fins, and one thin orange stripe. Its nose points along x. It turns on the spot.
-const CAR = [3.8, 1.9];
+const CAR = [4, 2.9];
 function jesko(b) {
   const from = b.n, cell = 0.085, grey = linear(0x858a94), dark = linear(0x1f2026), glass = linear(0x26303f), orange = linear(0xf08a24), rim = linear(0x9a9ea8), near = (x, at, wide) => Math.exp(-(((x - at) / wide) ** 2));
   const wide = x => 0.7 - 0.08 * near(x, 0.1, 0.4) - Math.max(0, x - 1.2) * 0.45 - Math.max(0, -1.3 - x) * 0.25;                          // half its width
@@ -1433,8 +1437,8 @@ function collection() {
   const b = layout();
   rivendell(b);
   b.walkers = FELLOWSHIP.map(look => minifig(b, look));
-  minifigAt(b, { legs: 0x6a2430, body: 0x7d2a38, hair: 0x3a281c }, 2.7 * SMALL, 0.95 * SMALL + BEHIND, 1.2 * SMALL, -0.2);  // Elrond, by the hall
-  minifigAt(b, { legs: 0x4a5a9a, body: 0x5b6cb5, hair: 0x2a1c16 }, 3.4 * SMALL, 0.98 * SMALL + BEHIND, 1.2 * SMALL, -0.4); // Arwen
+  minifigAt(b, { legs: 0x6a2430, body: 0x7d2a38, hair: 0x3a281c }, inValley(2.7, 1.2, 0.95), -0.2);  // Elrond, by the hall
+  minifigAt(b, { legs: 0x4a5a9a, body: 0x5b6cb5, hair: 0x2a1c16 }, inValley(3.4, 1.2, 0.98), -0.4); // Arwen
   dragon(b); jesko(b);
   b.home = b.p.slice(); b.turn = b.q.slice();
   return rest(b, -0.1, 8);
@@ -1445,7 +1449,7 @@ function stir(b, T, dt, age) {
     const t = clamp((0.55 + age * 0.03) % 1.6 - k * 0.068), [x, y, z] = march(t), size = clamp(Math.min(t, 1 - t) * 40);
     place(b, from, to, Math.PI / 2 - 0.35, x, z, y + 0.025 * Math.abs(Math.sin(T * 5 + k)), b.home, b.turn); for (let i = from; i < to; i++) if (size < 1) b.p[i * 3 + 1] = mix(-0.3, b.p[i * 3 + 1], size);
   });
-  const [x, z, yaw] = DRAGON, c = Math.cos(yaw), s = Math.sin(yaw), beat = 0.28 + 0.2 * Math.sin(T * 1.7);
+  const [x, z, yaw] = DRAGON, c = Math.cos(yaw), s = Math.sin(yaw), beat = 0.4 + 0.14 * Math.sin(T * 1.7);
   for (const [from, to, side] of b.wings) place(b, from, to, yaw + side * beat, x + side * SHOULDER[0] * c + SHOULDER[2] * s, z + SHOULDER[2] * c - side * SHOULDER[0] * s, SHOULDER[1], b.home, b.turn);
   place(b, ...b.car, age * 0.3 - 2.6, ...CAR, 0, b.home, b.turn); // nose first
 }
@@ -1510,7 +1514,7 @@ for (const a of tabs) a.onclick = e => { // some previews block plain "#" links,
     { id: 'welfare',   build: mirror(),       sky: [0xf0cfbc, 0xcc9683], cam: [0.42, 4.4, 20, 3], mover: mimic },
     { id: 'quant',     build: bell(),         sky: [0xc6d2cf, 0x8ba39f], cam: [-0.3, 5.6, 20, 3.2], mover: pour },
     { id: 'fun',       build: hobbies(),      sky: [0xbfd6c8, 0x84ab97], cam: [0, 5.2, 25, 2.4], mover: play },
-    { id: 'fun',       build: collection(),   sky: [0xc6cfda, 0x8593ab], cam: [-0.06, 6.3, 25.4, 2.75], mover: stir },
+    { id: 'fun',       build: collection(),   sky: [0xc6cfda, 0x8593ab], cam: [-0.06, 6.3, 26.2, 2.75], mover: stir },
     { id: 'hi',        build: hello(),        sky: [0xcdbbd9, 0x9d86b8], cam: [0.28, 4.4, 21, 3.4] },
   ].map(s => ({ night: 0, since: 0, ...s, el: document.getElementById(s.id), sky: s.sky.map(c => new THREE.Color(c)) }));
   const portraitScene = scenes[0], economyBuild = scenes.find(s => s.id === 'cmu').build;
